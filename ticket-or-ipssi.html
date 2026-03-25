@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🥚 Ticket d'Or — IPSSI</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --gold-light: #FFE566;
+    --gold-mid: #F5C842;
+    --gold-deep: #C8962A;
+    --gold-dark: #7A5200;
+    --cream: #FFF9E8;
+    --bg: #0a0600;
+  }
+
+  body {
+    background: var(--bg);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Cormorant Garamond', serif;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* ---- STARFIELD BG ---- */
+  .stars {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  }
+  .star {
+    position: absolute;
+    border-radius: 50%;
+    background: var(--gold-light);
+    opacity: 0;
+    animation: twinkle var(--d) ease-in-out var(--delay) infinite;
+  }
+  @keyframes twinkle {
+    0%,100% { opacity: 0; transform: scale(0.5); }
+    50% { opacity: 0.8; transform: scale(1); }
+  }
+
+  /* ---- CONFETTI ---- */
+  .confetti-container {
+    position: fixed; inset: 0; pointer-events: none; z-index: 10; overflow: hidden;
+  }
+  .confetti-piece {
+    position: absolute;
+    top: -20px;
+    width: var(--w);
+    height: var(--h);
+    background: var(--c);
+    opacity: 0.9;
+    border-radius: var(--r);
+    animation: fall var(--fall-d) ease-in var(--fall-delay) infinite;
+    transform-origin: center;
+  }
+  @keyframes fall {
+    0% { top: -20px; transform: translateX(0) rotate(0deg); opacity: 1; }
+    80% { opacity: 1; }
+    100% { top: 110vh; transform: translateX(var(--drift)) rotate(var(--rot)); opacity: 0; }
+  }
+
+  /* ---- GOLDEN GLOW RING ---- */
+  .glow-ring {
+    position: fixed; inset: 0; pointer-events: none; z-index: 1;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .glow-ring::after {
+    content: '';
+    width: min(90vw, 600px);
+    height: min(90vw, 600px);
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(245,200,66,0.18) 0%, transparent 70%);
+    animation: pulse-ring 3s ease-in-out infinite;
+  }
+  @keyframes pulse-ring {
+    0%,100% { transform: scale(0.95); opacity: 0.6; }
+    50% { transform: scale(1.05); opacity: 1; }
+  }
+
+  /* ---- TICKET WRAPPER ---- */
+  .ticket-wrapper {
+    position: relative; z-index: 5;
+    animation: entrance 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+  @keyframes entrance {
+    from { opacity: 0; transform: scale(0.4) rotate(-8deg); }
+    to   { opacity: 1; transform: scale(1) rotate(0deg); }
+  }
+
+  /* ---- TICKET ---- */
+  .ticket {
+    width: min(90vw, 540px);
+    background: linear-gradient(145deg, #1a0f00, #2d1a00, #1a0f00);
+    border-radius: 20px;
+    padding: 4px;
+    position: relative;
+    box-shadow:
+      0 0 60px rgba(245,200,66,0.5),
+      0 0 120px rgba(245,200,66,0.2),
+      0 30px 80px rgba(0,0,0,0.8);
+  }
+
+  /* Animated border */
+  .ticket::before {
+    content: '';
+    position: absolute; inset: 0;
+    border-radius: 20px;
+    padding: 3px;
+    background: linear-gradient(
+      135deg,
+      var(--gold-light), var(--gold-deep), var(--gold-light),
+      var(--gold-mid), var(--gold-dark), var(--gold-mid),
+      var(--gold-light)
+    );
+    background-size: 400% 400%;
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude;
+    animation: border-shimmer 4s linear infinite;
+  }
+  @keyframes border-shimmer {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 400% 50%; }
+  }
+
+  .ticket-inner {
+    background: linear-gradient(160deg, #1c0e00 0%, #2f1a00 40%, #1c0e00 100%);
+    border-radius: 17px;
+    padding: 40px 36px 36px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Subtle texture overlay */
+  .ticket-inner::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image:
+      repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(245,200,66,0.02) 10px, rgba(245,200,66,0.02) 20px);
+    pointer-events: none;
+  }
+
+  /* Diagonal shine sweep */
+  .ticket-inner::after {
+    content: '';
+    position: absolute;
+    top: -100%; left: -60%;
+    width: 50%; height: 300%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.06), transparent);
+    transform: rotate(20deg);
+    animation: shine-sweep 5s ease-in-out 1.5s infinite;
+  }
+  @keyframes shine-sweep {
+    0% { left: -60%; opacity: 0; }
+    10% { opacity: 1; }
+    60% { left: 160%; opacity: 1; }
+    61%,100% { opacity: 0; }
+  }
+
+  /* ---- PERFORATION LINE ---- */
+  .perforation {
+    display: flex; align-items: center; gap: 0;
+    margin: 24px -36px;
+    position: relative;
+  }
+  .perf-circle {
+    width: 20px; height: 20px; flex-shrink: 0;
+    background: var(--bg);
+    border-radius: 50%;
+  }
+  .perf-line {
+    flex: 1;
+    border-top: 2px dashed rgba(245,200,66,0.3);
+  }
+
+  /* ---- LOGO / HEADER ---- */
+  .ticket-header {
+    text-align: center;
+    margin-bottom: 8px;
+  }
+
+  .school-name {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(13px, 3.5vw, 18px);
+    font-weight: 700;
+    letter-spacing: 0.25em;
+    color: var(--gold-mid);
+    text-transform: uppercase;
+    text-shadow: 0 0 20px rgba(245,200,66,0.6);
+  }
+
+  .event-badge {
+    display: inline-block;
+    margin-top: 8px;
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: clamp(11px, 2.5vw, 14px);
+    color: rgba(245,200,66,0.6);
+    letter-spacing: 0.15em;
+    border-top: 1px solid rgba(245,200,66,0.2);
+    border-bottom: 1px solid rgba(245,200,66,0.2);
+    padding: 3px 12px;
+  }
+
+  /* ---- BIG TITLE ---- */
+  .ticket-title-section {
+    text-align: center;
+    padding: 8px 0 16px;
+  }
+
+  .ticket-prefix {
+    display: block;
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: clamp(14px, 3vw, 18px);
+    color: var(--gold-deep);
+    letter-spacing: 0.1em;
+    margin-bottom: 4px;
+  }
+
+  .ticket-main-title {
+    display: block;
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(36px, 11vw, 68px);
+    font-weight: 900;
+    line-height: 0.9;
+    background: linear-gradient(
+      180deg,
+      var(--gold-light) 0%,
+      var(--gold-mid) 40%,
+      var(--gold-deep) 70%,
+      var(--gold-dark) 100%
+    );
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: none;
+    filter: drop-shadow(0 0 18px rgba(245,200,66,0.7));
+    animation: glow-pulse 2.5s ease-in-out infinite;
+  }
+  @keyframes glow-pulse {
+    0%,100% { filter: drop-shadow(0 0 14px rgba(245,200,66,0.6)); }
+    50%      { filter: drop-shadow(0 0 30px rgba(245,200,66,1)); }
+  }
+
+  .ticket-subtitle {
+    display: block;
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(18px, 5vw, 28px);
+    font-weight: 700;
+    color: var(--gold-mid);
+    letter-spacing: 0.12em;
+    margin-top: 6px;
+    text-shadow: 0 0 12px rgba(245,200,66,0.5);
+  }
+
+  /* ---- EGG DECORATION ---- */
+  .egg-row {
+    display: flex; justify-content: center; gap: 14px;
+    margin: 8px 0 16px;
+  }
+  .egg {
+    font-size: 24px;
+    animation: egg-bounce 2s ease-in-out infinite;
+  }
+  .egg:nth-child(1) { animation-delay: 0s; }
+  .egg:nth-child(2) { animation-delay: 0.3s; }
+  .egg:nth-child(3) { animation-delay: 0.6s; }
+  .egg:nth-child(4) { animation-delay: 0.9s; }
+  .egg:nth-child(5) { animation-delay: 1.2s; }
+  @keyframes egg-bounce {
+    0%,100% { transform: translateY(0) rotate(-5deg); }
+    50%      { transform: translateY(-8px) rotate(5deg); }
+  }
+
+  /* ---- WINNER MESSAGE ---- */
+  .winner-box {
+    background: rgba(245,200,66,0.07);
+    border: 1px solid rgba(245,200,66,0.25);
+    border-radius: 12px;
+    padding: 18px 20px;
+    text-align: center;
+    margin: 4px 0 16px;
+    position: relative;
+    overflow: hidden;
+  }
+  .winner-box::before {
+    content: '★';
+    position: absolute;
+    top: 8px; left: 16px;
+    font-size: 12px;
+    color: var(--gold-mid);
+    opacity: 0.5;
+  }
+  .winner-box::after {
+    content: '★';
+    position: absolute;
+    top: 8px; right: 16px;
+    font-size: 12px;
+    color: var(--gold-mid);
+    opacity: 0.5;
+  }
+
+  .winner-line1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: clamp(15px, 3.5vw, 18px);
+    color: rgba(255,249,232,0.75);
+    line-height: 1.5;
+  }
+
+  .winner-highlight {
+    display: block;
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(14px, 3vw, 17px);
+    font-weight: 700;
+    color: var(--gold-light);
+    text-shadow: 0 0 10px rgba(245,200,66,0.7);
+    margin-top: 8px;
+    letter-spacing: 0.1em;
+  }
+
+  /* ---- BOTTOM DETAILS ---- */
+  .ticket-details {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+    margin-top: 4px;
+  }
+
+  .detail-item {
+    text-align: center;
+  }
+
+  .detail-label {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold-deep);
+    display: block;
+    margin-bottom: 3px;
+  }
+
+  .detail-value {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(9px, 2vw, 12px);
+    color: var(--gold-mid);
+    letter-spacing: 0.08em;
+  }
+
+  /* ---- SERIAL NUMBER ---- */
+  .serial-row {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(245,200,66,0.15);
+  }
+
+  .serial-num {
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+    color: rgba(245,200,66,0.35);
+    letter-spacing: 0.2em;
+  }
+
+  .valid-stamp {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 10px;
+    color: var(--gold-deep);
+    border: 1px solid var(--gold-deep);
+    padding: 2px 8px;
+    border-radius: 4px;
+    opacity: 0.7;
+    letter-spacing: 0.1em;
+  }
+
+  /* ---- FLOATING SPARKLES ---- */
+  .sparkle {
+    position: absolute;
+    pointer-events: none;
+    font-size: var(--sz);
+    animation: sparkle-float var(--sd) ease-in-out var(--sdelay) infinite;
+    opacity: 0;
+  }
+  @keyframes sparkle-float {
+    0%   { opacity: 0; transform: translate(0,0) scale(0.5) rotate(0deg); }
+    30%  { opacity: 1; }
+    70%  { opacity: 0.8; }
+    100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(1.2) rotate(180deg); }
+  }
+
+  /* ---- INSTRUCTIONS ---- */
+  .instructions {
+    margin-top: 28px;
+    text-align: center;
+    animation: fade-up 1s ease 1.8s both;
+    position: relative; z-index: 5;
+  }
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .instructions p {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(13px, 2.5vw, 15px);
+    color: rgba(245,200,66,0.5);
+    font-style: italic;
+    letter-spacing: 0.05em;
+  }
+
+  /* Responsive */
+  @media (max-width: 400px) {
+    .ticket-inner { padding: 28px 22px 26px; }
+    .ticket-details { grid-template-columns: 1fr 1fr; }
+    .ticket-details .detail-item:last-child { grid-column: 1/-1; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Stars background -->
+<div class="stars" id="stars"></div>
+
+<!-- Glow ring -->
+<div class="glow-ring"></div>
+
+<!-- Confetti -->
+<div class="confetti-container" id="confetti"></div>
+
+<!-- Main ticket -->
+<div style="position:relative;z-index:5;text-align:center;">
+  <div class="ticket-wrapper">
+    <div class="ticket">
+      <div class="ticket-inner" id="ticket-inner">
+
+        <!-- Sparkles inside ticket -->
+        <span class="sparkle" style="--sz:18px;--sd:3s;--sdelay:0.2s;--tx:-30px;--ty:-40px;top:20%;left:10%;">✦</span>
+        <span class="sparkle" style="--sz:14px;--sd:2.5s;--sdelay:0.8s;--tx:25px;--ty:-35px;top:30%;right:12%;">✦</span>
+        <span class="sparkle" style="--sz:20px;--sd:3.5s;--sdelay:1.4s;--tx:-20px;--ty:-30px;bottom:25%;left:8%;">✧</span>
+        <span class="sparkle" style="--sz:12px;--sd:2.8s;--sdelay:0.5s;--tx:30px;--ty:-20px;bottom:20%;right:10%;">✦</span>
+
+        <!-- Header -->
+        <div class="ticket-header">
+          <div class="school-name">IPSSI</div>
+          <div class="event-badge">Chasse aux Œufs de Pâques · 2025</div>
+        </div>
+
+        <!-- Perforation -->
+        <div class="perforation">
+          <div class="perf-circle"></div>
+          <div class="perf-line"></div>
+          <div class="perf-circle"></div>
+        </div>
+
+        <!-- Main title -->
+        <div class="ticket-title-section">
+          <span class="ticket-prefix">Le légendaire</span>
+          <span class="ticket-main-title">TICKET</span>
+          <span class="ticket-subtitle">D'OR</span>
+        </div>
+
+        <!-- Eggs -->
+        <div class="egg-row">
+          <span class="egg">🥚</span>
+          <span class="egg">🌟</span>
+          <span class="egg">🥚</span>
+          <span class="egg">🌟</span>
+          <span class="egg">🥚</span>
+        </div>
+
+        <!-- Winner message -->
+        <div class="winner-box">
+          <p class="winner-line1">
+            Félicitations ! Vous avez trouvé<br>l'œuf rare parmi tous les autres.
+          </p>
+          <span class="winner-highlight">🏆 Présentez ce ticket à un encadrant 🏆</span>
+        </div>
+
+        <!-- Perforation 2 -->
+        <div class="perforation">
+          <div class="perf-circle"></div>
+          <div class="perf-line"></div>
+          <div class="perf-circle"></div>
+        </div>
+
+        <!-- Details row -->
+        <div class="ticket-details">
+          <div class="detail-item">
+            <span class="detail-label">École</span>
+            <span class="detail-value">IPSSI</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Édition</span>
+            <span class="detail-value">Pâques 2025</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Statut</span>
+            <span class="detail-value">Gagnant ✓</span>
+          </div>
+        </div>
+
+        <!-- Serial + stamp -->
+        <div class="serial-row">
+          <span class="serial-num">E-TKT · IPSSI · 2025 · GOLD</span>
+          <span class="valid-stamp">VALIDE</span>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <div class="instructions">
+    <p>📱 Montrez cet écran à un membre de l'équipe pédagogique</p>
+  </div>
+</div>
+
+<script>
+  // ---- STARS ----
+  const starsEl = document.getElementById('stars');
+  for (let i = 0; i < 80; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 3 + 1;
+    s.style.cssText = `
+      left:${Math.random()*100}%;
+      top:${Math.random()*100}%;
+      width:${size}px; height:${size}px;
+      --d:${(Math.random()*3+2).toFixed(1)}s;
+      --delay:${(Math.random()*4).toFixed(1)}s;
+    `;
+    starsEl.appendChild(s);
+  }
+
+  // ---- CONFETTI ----
+  const confettiEl = document.getElementById('confetti');
+  const colors = [
+    '#FFE566','#F5C842','#C8962A','#FFFFFF',
+    '#FF6B6B','#6BFFB8','#6BB5FF','#FF6BF5',
+    '#FFD700','#FFA500'
+  ];
+  const shapes = ['2px','4px','6px'];
+
+  for (let i = 0; i < 70; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti-piece';
+    const isCircle = Math.random() > 0.6;
+    const w = Math.random() * 10 + 5;
+    const h = isCircle ? w : Math.random() * 14 + 6;
+    const drift = (Math.random() - 0.5) * 300;
+    const rot = (Math.random() - 0.5) * 720;
+    c.style.cssText = `
+      left: ${Math.random() * 110 - 5}%;
+      --w: ${w}px;
+      --h: ${h}px;
+      --c: ${colors[Math.floor(Math.random()*colors.length)]};
+      --r: ${isCircle ? '50%' : '2px'};
+      --fall-d: ${(Math.random()*4+4).toFixed(1)}s;
+      --fall-delay: ${(Math.random()*6).toFixed(1)}s;
+      --drift: ${drift.toFixed(0)}px;
+      --rot: ${rot.toFixed(0)}deg;
+    `;
+    confettiEl.appendChild(c);
+  }
+</script>
+</body>
+</html>
